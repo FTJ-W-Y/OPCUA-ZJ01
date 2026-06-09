@@ -1,0 +1,573 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<opc:ModelDesign
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:opc="http://opcfoundation.org/UA/ModelDesign.xsd"
+  xmlns:ua="http://opcfoundation.org/UA/"
+  xmlns:uax="http://opcfoundation.org/UA/2008/02/Types.xsd"
+	xmlns="http://opc-ua.org/UA/Oven/"
+  TargetNamespace="http://opc-ua.org/UA/Oven/"
+>
+  <opc:Namespaces>
+    <opc:Namespace Name="OpcUa" Prefix="Opc.Ua" InternalPrefix="Opc.Ua.Server" XmlNamespace="http://opcfoundation.org/UA/2008/02/Types.xsd">http://opcfoundation.org/UA/</opc:Namespace>
+    <opc:Namespace Name="Oven" Prefix="Oven">http://opc-ua.org/UA/Oven/</opc:Namespace>
+  </opc:Namespaces>
+
+  <!--<opc:ReferenceType SymbolicName="FlowTo" BaseType="ua:NonHierarchicalReferences">
+    <opc:Description>A reference that indicates a flow between two objects.</opc:Description>
+    <opc:InverseName>FlowFrom</opc:InverseName>
+  </opc:ReferenceType>-->
+
+  <!--<opc:ReferenceType SymbolicName="HotFlowTo" BaseType="FlowTo">
+    <opc:Description>A reference that indicates a high temperature flow between two objects.</opc:Description>
+    <opc:InverseName>HotFlowFrom</opc:InverseName>
+  </opc:ReferenceType>-->
+
+  <!--<opc:ReferenceType SymbolicName="SignalTo" BaseType="ua:NonHierarchicalReferences">
+    <opc:Description>A reference that indicates an electrical signal between two variables.</opc:Description>
+    <opc:InverseName>SignalFrom</opc:InverseName>
+  </opc:ReferenceType>-->
+
+  <!--<opc:ObjectType SymbolicName="GenericControllerType" BaseType="ua:BaseObjectType">
+    <opc:Description>A generic PID controller</opc:Description>
+    <opc:Children>
+      <opc:Property SymbolicName="Measurement" DataType="ua:Double" ValueRank="Scalar" />
+      <opc:Property SymbolicName="SetPoint" DataType="ua:Double" ValueRank="Scalar" AccessLevel="ReadWrite" />
+      <opc:Property SymbolicName="ControlOut" DataType="ua:Double" ValueRank="Scalar" />
+    </opc:Children>
+  </opc:ObjectType>-->
+
+  <!--<opc:ObjectType SymbolicName="GenericSensorType" BaseType="ua:BaseObjectType">
+    <opc:Description>A generic sensor that read a process value.</opc:Description>
+    <opc:Children>
+      <opc:Variable SymbolicName="Output" DataType="ua:Double" ValueRank="Scalar" TypeDefinition="ua:AnalogItemType" />
+    </opc:Children>
+  </opc:ObjectType>-->
+
+  <!--<opc:ObjectType SymbolicName="GenericActuatorType" BaseType="ua:BaseObjectType">
+    <opc:Description>Represents a piece of equipment that causes some action to occur.</opc:Description>
+    <opc:Children>
+      <opc:Variable SymbolicName="Input" DataType="ua:Double" ValueRank="Scalar" TypeDefinition="ua:AnalogItemType" AccessLevel="Write" />
+    </opc:Children>
+  </opc:ObjectType>-->
+
+  <!--<opc:ObjectType SymbolicName="CustomControllerType" BaseType="ua:BaseObjectType">
+    <opc:Description>A custom PID controller with 3 inputs</opc:Description>
+    <opc:Children>
+      <opc:Property SymbolicName="Input1" DataType="ua:Double" ValueRank="Scalar" AccessLevel="Write" />
+      <opc:Property SymbolicName="Input2" DataType="ua:Double" ValueRank="Scalar" AccessLevel="Write" />
+      <opc:Property SymbolicName="Input3" DataType="ua:Double" ValueRank="Scalar" AccessLevel="Write" />
+      <opc:Property SymbolicName="ControlOut" DataType="ua:Double" />
+      <opc:Property SymbolicName="DescriptionX" DataType="ua:LocalizedText">
+        <opc:BrowseName>Description</opc:BrowseName>
+      </opc:Property>
+    </opc:Children>
+  </opc:ObjectType>-->
+
+  <!--<opc:ObjectType SymbolicName="ValveType" BaseType="GenericActuatorType">
+    <opc:Description>An actuator that controls the flow through a pipe.</opc:Description>
+  </opc:ObjectType>-->
+
+  <!--<opc:ObjectType SymbolicName="LevelControllerType" BaseType="GenericControllerType">
+    <opc:Description>A controller for the level of a fluid in a drum.</opc:Description>
+  </opc:ObjectType>-->
+
+  <!--<opc:ObjectType SymbolicName="FlowControllerType" BaseType="GenericControllerType">
+    <opc:Description>A controller for the flow of a fluid through a pipe.</opc:Description>
+  </opc:ObjectType>-->
+
+  <!--<opc:ObjectType SymbolicName="LevelIndicatorType" BaseType="GenericSensorType">
+    <opc:Description>A sensor that reports the level of a liquid in a tank.</opc:Description>
+  </opc:ObjectType>-->
+
+  <!--<opc:ObjectType SymbolicName="FlowTransmitterType" BaseType="GenericSensorType">
+    <opc:Description>A sensor that reports the flow of a liquid through a pipe.</opc:Description>
+  </opc:ObjectType>-->
+
+  <opc:ObjectType SymbolicName="BakingStateMachineType" BaseType="ua:ProgramStateMachineType">
+    <opc:Description>A program that produces simulated values for a running Oven.</opc:Description>
+    <opc:Children>
+      <opc:Property SymbolicName="UpdateRate" DataType="ua:UInt32" ValueRank="Scalar" AccessLevel="ReadWrite">
+        <opc:Description>The rate at which the simulation runs.</opc:Description>
+      </opc:Property>
+      <opc:Method SymbolicName="Start" ModellingRule="Mandatory">
+        <opc:Description>Causes the Program to transition from the Ready state to the Running state.</opc:Description>
+      </opc:Method>
+      <opc:Method SymbolicName="Suspend" ModellingRule="Mandatory">
+        <opc:Description>Causes the Program to transition from the Running state to the Suspended state.</opc:Description>
+      </opc:Method>
+      <opc:Method SymbolicName="Resume" ModellingRule="Mandatory">
+        <opc:Description>Causes the Program to transition from the Suspended state to the Running state.</opc:Description>
+      </opc:Method>
+      <opc:Method SymbolicName="Halt" ModellingRule="Mandatory">
+        <opc:Description>Causes the Program to transition from the Ready, Running or Suspended state to the Halted state.</opc:Description>
+      </opc:Method>
+      <opc:Method SymbolicName="Reset" ModellingRule="Mandatory">
+        <opc:Description>Causes the Program to transition from the Halted state to the Ready state.</opc:Description>
+      </opc:Method>
+    </opc:Children>
+  </opc:ObjectType>
+
+  <!--<opc:ObjectType SymbolicName="OvenInputPipeType" BaseType="ua:FolderType">
+    <opc:Children>
+      <opc:Object SymbolicName="FlowTransmitter1" TypeDefinition="FlowTransmitterType" SupportsEvents="true">
+        <opc:BrowseName>FTX001</opc:BrowseName>
+      </opc:Object>
+      <opc:Object SymbolicName="Valve" TypeDefinition="ValveType" SupportsEvents="true">
+        <opc:BrowseName>ValveX001</opc:BrowseName>
+      </opc:Object>
+    </opc:Children>
+    <opc:References>
+      <opc:Reference>
+        <opc:ReferenceType>ua:HasNotifier</opc:ReferenceType>
+        <opc:TargetId>OvenInputPipeType_FlowTransmitter1</opc:TargetId>
+      </opc:Reference>
+    </opc:References>
+  </opc:ObjectType>-->
+
+  <!--<opc:ObjectType SymbolicName="OvenDrumType" BaseType="ua:FolderType">
+    <opc:Children>
+      <opc:Object SymbolicName="LevelIndicator" TypeDefinition="LevelIndicatorType" SupportsEvents="true">
+        <opc:BrowseName>LIX001</opc:BrowseName>
+      </opc:Object>
+    </opc:Children>
+    <opc:References>
+      <opc:Reference>
+        <opc:ReferenceType>ua:HasNotifier</opc:ReferenceType>
+        <opc:TargetId>OvenDrumType_LevelIndicator</opc:TargetId>
+      </opc:Reference>
+    </opc:References>
+  </opc:ObjectType>-->
+
+  <!--<opc:ObjectType SymbolicName="OvenOutputPipeType" BaseType="ua:FolderType">
+    <opc:Children>
+      <opc:Object SymbolicName="FlowTransmitter2" TypeDefinition="FlowTransmitterType" SupportsEvents="true">
+        <opc:BrowseName>FTX002</opc:BrowseName>
+      </opc:Object>
+    </opc:Children>
+    <opc:References>
+      <opc:Reference>
+        <opc:ReferenceType>ua:HasNotifier</opc:ReferenceType>
+        <opc:TargetId>OvenOutputPipeType_FlowTransmitter2</opc:TargetId>
+      </opc:Reference>
+    </opc:References>
+  </opc:ObjectType>-->
+
+  <opc:ObjectType SymbolicName="CavityStateType" BaseType="ua:BaseObjectType">
+    <opc:Description>Cavity state type</opc:Description>
+    <opc:Children>
+      <opc:Property SymbolicName="doorState" DataType="ua:UInt16" />
+      <opc:Property SymbolicName="dwellState" DataType="ua:UInt16" />
+      <opc:Property SymbolicName="plateHeaterState" DataType="ua:UInt16" />
+      <opc:Property SymbolicName="state" DataType="ua:UInt16" />
+      <opc:Property SymbolicName="vacuumBreakerState" DataType="ua:UInt16" />
+    </opc:Children>
+  </opc:ObjectType>
+
+  <opc:ObjectType SymbolicName="CavityParamType" BaseType="ua:BaseObjectType">
+    <opc:Description>Cavity parameter type</opc:Description>
+    <opc:Children>
+      <opc:Property SymbolicName="cycleBlowPressure" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="cycleBlowTime" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="cycleHoldTime" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="cycleInterval" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="cycleTimes" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="maxTemp" DataType="ua:Double" />
+      <opc:Property SymbolicName="minTemp" DataType="ua:Double" />
+      <opc:Property SymbolicName="preheatBlowPressure" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="preheatPumpTime" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="preheatTime" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="setTemp" DataType="ua:Double" />
+      <opc:Property SymbolicName="vacuumA" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="vacuumB" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="vacuumBreakerPressure" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="vacuumBreakerTime" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="vacuumHoldTime" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="vacuumPumpTimeA" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="vacuumPumpTimeB" DataType="ua:UInt32" />
+    </opc:Children>
+  </opc:ObjectType>
+
+  <opc:ObjectType SymbolicName="CavityDataType" BaseType="ua:BaseObjectType">
+    <opc:Description>Cavity data type</opc:Description>
+    <opc:Children>
+      <opc:Property SymbolicName="currentTemp" DataType="ua:Double" />
+      <opc:Property SymbolicName="patrolTemp" DataType="ua:Double" />
+      <opc:Property SymbolicName="runningTime" DataType="ua:UInt32" />
+      <opc:Property SymbolicName="vacuum" DataType="ua:UInt32" />
+    </opc:Children>
+  </opc:ObjectType>
+
+  <opc:ObjectType SymbolicName="CavityAlarmDataType" BaseType="ua:BaseObjectType">
+    <opc:Description>Cavity alarm data type</opc:Description>
+    <opc:Children>
+      <opc:Property SymbolicName="leftTempAlarm" DataType="ua:Double" />
+      <opc:Property SymbolicName="rightTempAlarm" DataType="ua:Double" />
+      <opc:Property SymbolicName="vacuumAlarmValue" DataType="ua:Double" />
+    </opc:Children>
+  </opc:ObjectType>
+
+  <opc:ObjectType SymbolicName="CavityAlarmType" BaseType="ua:BaseObjectType">
+    <opc:Description>Cavity alarm type</opc:Description>
+    <opc:Children>
+      <opc:Property SymbolicName="doorAlarm" DataType="ua:Boolean" />
+      <opc:Property SymbolicName="leftMechTempAlarm" DataType="ua:Boolean" />
+      <opc:Property SymbolicName="leftPlateDetectAlarm" DataType="ua:Boolean" />
+      <opc:Property SymbolicName="rightMechTempAlarm" DataType="ua:Boolean" />
+      <opc:Property SymbolicName="rightPlateDetectAlarm" DataType="ua:Boolean" />
+      <opc:Property SymbolicName="vacuumAlarm" DataType="ua:Boolean" />
+      <opc:Property SymbolicName="vacuumBreakerAlarm" DataType="ua:Boolean" />
+      <opc:Property SymbolicName="vacuumGauge1Alarm" DataType="ua:Boolean" />
+    </opc:Children>
+  </opc:ObjectType>
+
+  <opc:ObjectType SymbolicName="CavityType" BaseType="ua:BaseObjectType" SupportsEvents="true">
+    <opc:Description>A Cavity used to heating.</opc:Description>
+    <opc:Children>
+      <!--<opc:Object SymbolicName="InputPipe" TypeDefinition="OvenInputPipeType" SupportsEvents="true">
+        <opc:BrowseName>PipeX001</opc:BrowseName>
+        <opc:Children>
+          <opc:Object SymbolicName="FlowTransmitter1">
+            <opc:BrowseName>FTX001</opc:BrowseName>
+            <opc:Children>
+              <opc:Variable SymbolicName="Output" />
+            </opc:Children>
+          </opc:Object>
+          <opc:Object SymbolicName="Valve">
+            <opc:BrowseName>ValveX001</opc:BrowseName>
+            <opc:Children>
+              <opc:Variable SymbolicName="Input" />
+            </opc:Children>
+          </opc:Object>
+        </opc:Children>
+        <opc:References>
+          <opc:Reference>
+            <opc:ReferenceType>FlowTo</opc:ReferenceType>
+            <opc:TargetId>OvenType_Drum</opc:TargetId>
+          </opc:Reference>
+        </opc:References>
+      </opc:Object>-->
+      <!--<opc:Object SymbolicName="Drum" TypeDefinition="OvenDrumType" SupportsEvents="true">
+        <opc:BrowseName>DrumX001</opc:BrowseName>
+        <opc:Children>
+          <opc:Object SymbolicName="LevelIndicator">
+            <opc:BrowseName>LIX001</opc:BrowseName>
+            <opc:Children>
+              <opc:Variable Declaration="GenericSensorType_Output" />
+            </opc:Children>
+          </opc:Object>
+        </opc:Children>
+        <opc:References>
+          <opc:Reference>
+            <opc:ReferenceType>HotFlowTo</opc:ReferenceType>
+            <opc:TargetId>OvenType_OutputPipe</opc:TargetId>
+          </opc:Reference>
+        </opc:References>
+      </opc:Object>-->
+      <!--<opc:Object SymbolicName="OutputPipe" TypeDefinition="OvenOutputPipeType" SupportsEvents="true">
+        <opc:BrowseName>PipeX002</opc:BrowseName>
+        <opc:Children>
+          <opc:Object SymbolicName="FlowTransmitter2">
+            <opc:BrowseName>FTX002</opc:BrowseName>
+            <opc:Children>
+              <opc:Variable SymbolicName="Output" />
+            </opc:Children>
+          </opc:Object>
+        </opc:Children>
+      </opc:Object>-->
+      <!--<opc:Object SymbolicName="FlowController" TypeDefinition="FlowControllerType">
+        <opc:BrowseName>FCX001</opc:BrowseName>
+        <opc:Children>
+          <opc:Property SymbolicName="Measurement">
+            <opc:References>
+              <opc:Reference IsInverse="true">
+                <opc:ReferenceType>SignalTo</opc:ReferenceType>
+                <opc:TargetId>OvenType_InputPipe_FlowTransmitter1_Output</opc:TargetId>
+              </opc:Reference>
+            </opc:References>
+          </opc:Property>
+          <opc:Property SymbolicName="SetPoint" />
+          <opc:Property SymbolicName="ControlOut">
+            <opc:References>
+              <opc:Reference>
+                <opc:ReferenceType>SignalTo</opc:ReferenceType>
+                <opc:TargetId>OvenType_InputPipe_Valve_Input</opc:TargetId>
+              </opc:Reference>
+            </opc:References>
+          </opc:Property>
+        </opc:Children>
+      </opc:Object>-->
+      <!--<opc:Object SymbolicName="LevelController" TypeDefinition="LevelControllerType">
+        <opc:BrowseName>LCX001</opc:BrowseName>
+        <opc:Children>
+          <opc:Property SymbolicName="Measurement">
+            <opc:References>
+              <opc:Reference IsInverse="true">
+                <opc:ReferenceType>SignalTo</opc:ReferenceType>
+                <opc:TargetId>OvenType_Drum_LevelIndicator_Output</opc:TargetId>
+              </opc:Reference>
+            </opc:References>
+          </opc:Property>
+          <opc:Property SymbolicName="SetPoint" />
+          <opc:Property SymbolicName="ControlOut">
+            <opc:References>
+              <opc:Reference>
+                <opc:ReferenceType>SignalTo</opc:ReferenceType>
+                <opc:TargetId>OvenType_CustomController_Input1</opc:TargetId>
+              </opc:Reference>
+            </opc:References>
+          </opc:Property>
+        </opc:Children>
+      </opc:Object>-->
+      <!--<opc:Object SymbolicName="CustomController" TypeDefinition="CustomControllerType">
+        <opc:BrowseName>CCX001</opc:BrowseName>
+        <opc:Children>
+          <opc:Property SymbolicName="Input1" />
+          <opc:Property SymbolicName="Input2">
+            <opc:References>
+              <opc:Reference IsInverse="true">
+                <opc:ReferenceType>SignalTo</opc:ReferenceType>
+                <opc:TargetId>OvenType_InputPipe_FlowTransmitter1_Output</opc:TargetId>
+              </opc:Reference>
+            </opc:References>
+          </opc:Property>
+          <opc:Property SymbolicName="Input3">
+            <opc:References>
+              <opc:Reference IsInverse="true">
+                <opc:ReferenceType>SignalTo</opc:ReferenceType>
+                <opc:TargetId>OvenType_OutputPipe_FlowTransmitter2_Output</opc:TargetId>
+              </opc:Reference>
+            </opc:References>
+          </opc:Property>
+          <opc:Property SymbolicName="ControlOut">
+            <opc:References>
+              <opc:Reference>
+                <opc:ReferenceType>SignalTo</opc:ReferenceType>
+                <opc:TargetId>OvenType_FlowController_SetPoint</opc:TargetId>
+              </opc:Reference>
+            </opc:References>
+          </opc:Property>
+        </opc:Children>
+      </opc:Object>-->
+      <opc:Object SymbolicName="State" TypeDefinition="CavityStateType">
+        <opc:BrowseName>state</opc:BrowseName>
+      </opc:Object>
+      <opc:Object SymbolicName="Params" TypeDefinition="CavityParamType">
+        <opc:BrowseName>params</opc:BrowseName>
+      </opc:Object>
+      <opc:Object SymbolicName="Data" TypeDefinition="CavityDataType">
+        <opc:BrowseName>data</opc:BrowseName>
+      </opc:Object>
+      <opc:Object SymbolicName="AlarmData" TypeDefinition="CavityAlarmDataType">
+        <opc:BrowseName>alarmData</opc:BrowseName>
+      </opc:Object>
+      <opc:Object SymbolicName="Alarm" TypeDefinition="CavityAlarmType">
+        <opc:BrowseName>alarm</opc:BrowseName>
+      </opc:Object>
+    </opc:Children>
+    <!--<opc:References>
+      <opc:Reference>
+        <opc:ReferenceType>ua:HasNotifier</opc:ReferenceType>
+        <opc:TargetId>OvenType_InputPipe</opc:TargetId>
+      </opc:Reference>
+      <opc:Reference>
+        <opc:ReferenceType>ua:HasNotifier</opc:ReferenceType>
+        <opc:TargetId>OvenType_Drum</opc:TargetId>
+      </opc:Reference>
+      <opc:Reference>
+        <opc:ReferenceType>ua:HasNotifier</opc:ReferenceType>
+        <opc:TargetId>OvenType_OutputPipe</opc:TargetId>
+      </opc:Reference>
+      <opc:Reference>
+        <opc:ReferenceType>ua:HasEventSource</opc:ReferenceType>
+        <opc:TargetId>OvenType_Simulation</opc:TargetId>
+      </opc:Reference>
+    </opc:References>-->
+  </opc:ObjectType>
+
+    <opc:ObjectType SymbolicName="OnloadStateType" BaseType="ua:BaseObjectType">
+        <opc:Description>Cavity state type</opc:Description>
+        <opc:Children>
+            <opc:Property SymbolicName="state" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="plat1PlateState" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="plat2PlateState" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="plat3PlateState" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="plat1PlateBatNum" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="plat2PlateBatNum" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="plat3PlateBatNum" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="robotSafeState" DataType="ua:Boolean" />
+            <opc:Property SymbolicName="bufPlat1State" DataType="ua:Boolean" />
+            <opc:Property SymbolicName="bufPlat2State" DataType="ua:Boolean" />
+            <opc:Property SymbolicName="bufPlat3State" DataType="ua:Boolean" />
+            <opc:Property SymbolicName="bufPlat4State" DataType="ua:Boolean" />
+            <opc:Property SymbolicName="bufPlat5State" DataType="ua:Boolean" />
+        </opc:Children>
+    </opc:ObjectType>
+
+    <opc:ObjectType SymbolicName="OnloadAlarmType" BaseType="ua:BaseObjectType">
+        <opc:Description>Cavity alarm type</opc:Description>
+        <opc:Children>
+            <opc:Property SymbolicName="scanner1Alarm" DataType="ua:Boolean" />
+            <opc:Property SymbolicName="scanner2Alarm" DataType="ua:Boolean" />
+            <opc:Property SymbolicName="plateScannerAlarm" DataType="ua:Boolean" />
+            <opc:Property SymbolicName="robotAlarm" DataType="ua:Boolean" />
+        </opc:Children>
+    </opc:ObjectType>
+
+    <opc:ObjectType SymbolicName="OnloadType" BaseType="ua:BaseObjectType" SupportsEvents="true">
+        <opc:Description>A Cavity used to heating.</opc:Description>
+        <opc:Children>
+            <opc:Object SymbolicName="State" TypeDefinition="OnloadStateType">
+                <opc:BrowseName>state</opc:BrowseName>
+            </opc:Object>
+            <opc:Object SymbolicName="Alarm" TypeDefinition="OnloadAlarmType">
+                <opc:BrowseName>alarm</opc:BrowseName>
+            </opc:Object>
+            <opc:Object SymbolicName="Simulation" TypeDefinition="BakingStateMachineType" SupportsEvents="true" />
+        </opc:Children>
+    </opc:ObjectType>
+
+    <opc:ObjectType SymbolicName="OffloadStateType" BaseType="ua:BaseObjectType">
+        <opc:Description>Offload state type</opc:Description>
+        <opc:Children>
+            <opc:Property SymbolicName="state" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="plat1PlateState" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="plat2PlateState" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="plat1PlateBatNum" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="plat2PlateBatNum" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="robotSafeState" DataType="ua:Boolean" />
+        </opc:Children>
+    </opc:ObjectType>
+
+    <opc:ObjectType SymbolicName="OffloadAlarmType" BaseType="ua:BaseObjectType">
+        <opc:Description>Offload alarm type</opc:Description>
+        <opc:Children>
+            <opc:Property SymbolicName="fingerAlarm" DataType="ua:Boolean" />
+            <opc:Property SymbolicName="fingerCommAlarm" DataType="ua:Boolean" />
+            <opc:Property SymbolicName="plat1Alarm" DataType="ua:Boolean" />
+            <opc:Property SymbolicName="plat2Alarm" DataType="ua:Boolean" />
+        </opc:Children>
+    </opc:ObjectType>
+
+    <opc:ObjectType SymbolicName="OffloadType" BaseType="ua:BaseObjectType" SupportsEvents="true">
+        <opc:Description>A Offload used to heating.</opc:Description>
+        <opc:Children>
+            <opc:Object SymbolicName="State" TypeDefinition="OffloadStateType">
+                <opc:BrowseName>state</opc:BrowseName>
+            </opc:Object>
+            <opc:Object SymbolicName="Alarm" TypeDefinition="OffloadAlarmType">
+                <opc:BrowseName>alarm</opc:BrowseName>
+            </opc:Object>
+            <opc:Object SymbolicName="Simulation" TypeDefinition="BakingStateMachineType" SupportsEvents="true" />
+        </opc:Children>
+    </opc:ObjectType>
+
+    <opc:ObjectType SymbolicName="TransferStateType" BaseType="ua:BaseObjectType">
+        <opc:Description>Transfer state type</opc:Description>
+        <opc:Children>
+            <opc:Property SymbolicName="state" DataType="ua:UInt16" />
+            <opc:Property SymbolicName="robotSafeState" DataType="ua:Boolean" />
+        </opc:Children>
+    </opc:ObjectType>
+
+    <opc:ObjectType SymbolicName="TransferAlarmType" BaseType="ua:BaseObjectType">
+        <opc:Description>Transfer alarm type</opc:Description>
+        <opc:Children>
+            <opc:Property SymbolicName="robotCommAlarm" DataType="ua:Boolean" />
+            <opc:Property SymbolicName="robotAlarm" DataType="ua:Boolean" />
+        </opc:Children>
+    </opc:ObjectType>
+
+    <opc:ObjectType SymbolicName="TransferType" BaseType="ua:BaseObjectType" SupportsEvents="true">
+        <opc:Description>A Transfer used to heating.</opc:Description>
+        <opc:Children>
+            <opc:Object SymbolicName="State" TypeDefinition="TransferStateType">
+                <opc:BrowseName>state</opc:BrowseName>
+            </opc:Object>
+            <opc:Object SymbolicName="Alarm" TypeDefinition="TransferAlarmType">
+                <opc:BrowseName>alarm</opc:BrowseName>
+            </opc:Object>
+            <opc:Object SymbolicName="Simulation" TypeDefinition="BakingStateMachineType" SupportsEvents="true" />
+        </opc:Children>
+    </opc:ObjectType>
+
+    <opc:ObjectType SymbolicName="OvenType" BaseType="ua:BaseObjectType" SupportsEvents="true">
+        <opc:Description>A Oven used to heating.</opc:Description>
+        <opc:Children>
+            <opc:Object SymbolicName="Cavity1" TypeDefinition="CavityType">
+                <opc:BrowseName>Cavity#1</opc:BrowseName>
+            </opc:Object>
+            <opc:Object SymbolicName="Cavity2" TypeDefinition="CavityType">
+                <opc:BrowseName>Cavity#2</opc:BrowseName>
+            </opc:Object>
+            <opc:Object SymbolicName="Cavity3" TypeDefinition="CavityType">
+                <opc:BrowseName>Cavity#3</opc:BrowseName>
+            </opc:Object>
+            <opc:Object SymbolicName="Cavity4" TypeDefinition="CavityType">
+                <opc:BrowseName>Cavity#4</opc:BrowseName>
+            </opc:Object>
+            <opc:Object SymbolicName="Cavity5" TypeDefinition="CavityType">
+                <opc:BrowseName>Cavity#5</opc:BrowseName>
+            </opc:Object>
+            <opc:Object SymbolicName="Simulation" TypeDefinition="BakingStateMachineType" SupportsEvents="true" />
+        </opc:Children>
+    </opc:ObjectType>
+
+  <opc:Object SymbolicName="Baking" TypeDefinition="ua:FolderType" SupportsEvents="true">
+    <opc:Children>
+      <!--<opc:Object SymbolicName="Oven1" TypeDefinition="OvenType">
+        <opc:BrowseName>Oven #1</opc:BrowseName>
+        <opc:Children>
+          --><!--<opc:Object SymbolicName="InputPipe">
+            <opc:DisplayName>Pipe1001</opc:DisplayName>
+          </opc:Object>--><!--
+          --><!--<opc:Object SymbolicName="Drum">
+            <opc:DisplayName>Drum1001</opc:DisplayName>
+          </opc:Object>--><!--
+          --><!--<opc:Object SymbolicName="OutputPipe">
+            <opc:DisplayName>Pipe1002</opc:DisplayName>
+          </opc:Object>--><!--
+          --><!--<opc:Object SymbolicName="FlowController">
+            <opc:DisplayName>FC1001</opc:DisplayName>
+          </opc:Object>--><!--
+          --><!--<opc:Object SymbolicName="LevelController">
+            <opc:DisplayName>LC1001</opc:DisplayName>
+          </opc:Object>--><!--
+          --><!--<opc:Object SymbolicName="CustomController">
+            <opc:DisplayName>CC1001</opc:DisplayName>
+          </opc:Object>--><!--
+          <opc:Object SymbolicName="State">
+            <opc:DisplayName>state</opc:DisplayName>
+          </opc:Object>
+          <opc:Object SymbolicName="Params">
+            <opc:DisplayName>params</opc:DisplayName>
+          </opc:Object>
+          <opc:Object SymbolicName="Data">
+            <opc:DisplayName>data</opc:DisplayName>
+          </opc:Object>
+          <opc:Object SymbolicName="AlarmData">
+            <opc:DisplayName>alarmData</opc:DisplayName>
+          </opc:Object>
+          <opc:Object SymbolicName="Alarm">
+            <opc:DisplayName>alarm</opc:DisplayName>
+          </opc:Object>
+        </opc:Children>
+      </opc:Object>-->
+    </opc:Children>
+    <opc:References>
+      <!--<opc:Reference>
+        <opc:ReferenceType>ua:HasNotifier</opc:ReferenceType>
+        <opc:TargetId>Ovens_Oven1</opc:TargetId>
+      </opc:Reference>-->
+      <opc:Reference IsInverse="true">
+        <opc:ReferenceType>ua:Organizes</opc:ReferenceType>
+        <opc:TargetId>ua:ObjectsFolder</opc:TargetId>
+      </opc:Reference>
+      <opc:Reference IsInverse="true">
+        <opc:ReferenceType>ua:HasNotifier</opc:ReferenceType>
+        <opc:TargetId>ua:Server</opc:TargetId>
+      </opc:Reference>
+    </opc:References>
+  </opc:Object>
+
+</opc:ModelDesign>
